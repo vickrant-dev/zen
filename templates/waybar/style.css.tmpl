@@ -25,6 +25,7 @@ window#waybar {
 }
 
 #workspaces,
+#custom-apps,
 #clock,
 #battery,
 #network,
@@ -53,6 +54,15 @@ window#waybar {
 #workspaces button:hover { background: @surface0; color: @text; }
 #workspaces button.active { background: @accent; color: @mantle; }
 #workspaces button.urgent { background: @red; color: @mantle; }
+
+/* App HUD: read-only strip of every open window across all workspaces */
+#custom-apps { padding: 0 10px; letter-spacing: 1px; }
+#custom-apps.empty {
+    background: transparent;
+    border-color: transparent;
+    padding: 0;
+    margin: 0;
+}
 
 #clock { font-weight: 600; letter-spacing: 0.3px; padding: 0 18px; }
 
