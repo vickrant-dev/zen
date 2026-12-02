@@ -67,14 +67,19 @@ for tdir in "$ROOT"/templates/*/; do
   fi
   while IFS= read -r tmpl; do
     rel="${tmpl#"$tdir"/}"
+    # A theme may override a shared template by shipping its own copy under
+    # themes/<name>/templates/<app>/<same path>. Used when one scheme needs a
+    # mapping the generic template can't express.
+    src="$tmpl"
+    [[ -f "$THEME_DIR/templates/$app/$rel" ]] && src="$THEME_DIR/templates/$app/$rel"
     out="$ROOT/generated/$app/${rel%.tmpl}"
     mkdir -p "$(dirname "$out")"
     tmp="$(mktemp)"
-    envsubst "$FORMAT" < "$tmpl" > "$tmp"
+    envsubst "$FORMAT" < "$src" > "$tmp"
     leftover="$(grep -Eo '\$\{[A-Z][A-Z0-9_]*\}' "$tmp" | sort -u | tr '\n' ' ' || true)"
     if [[ -n "$leftover" ]]; then
       rm -f "$tmp"
-      die "$tmpl: unknown token(s): $leftover"
+      die "$src: unknown token(s): $leftover"
     fi
     chmod 644 "$tmp"
     mv "$tmp" "$out"

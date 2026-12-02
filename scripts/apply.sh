@@ -7,6 +7,29 @@ THEME="${1:?usage: apply.sh <theme>}"
 "$ROOT/scripts/render.sh" "$THEME"
 "$ROOT/scripts/install.sh" >/dev/null
 
+# GTK apps read their theme from dconf/gsettings, which takes precedence over
+# gtk-3.0/settings.ini. Sync it so Thunar and friends actually follow the theme.
+set_dconf() { # KEY VALUE
+  local cur
+  [[ -z "${2:-}" ]] && return 0
+  cur="$(gsettings get org.gnome.desktop.interface "$1" 2>/dev/null | sed "s/^'//; s/'$//")"
+  [[ "$cur" == "$2" ]] && return 0
+  if gsettings set org.gnome.desktop.interface "$1" "$2" 2>/dev/null; then
+    log "gtk $1: $2"
+  fi
+}
+gtkini="$ROOT/generated/gtk-3.0/settings.ini"
+if [[ -f "$gtkini" ]] && command -v gsettings >/dev/null 2>&1; then
+  while IFS='=' read -r key val; do
+    case "$key" in
+      gtk-theme-name)        set_dconf gtk-theme    "$val" ;;
+      gtk-icon-theme-name)   set_dconf icon-theme   "$val" ;;
+      gtk-cursor-theme-name) set_dconf cursor-theme "$val" ;;
+      gtk-font-name)         set_dconf font-name    "$val" ;;
+    esac
+  done < "$gtkini"
+fi
+
 css="$ROOT/generated/firefox/userChrome.css"
 if [[ -f "$css" ]]; then
   for prof in "$HOME"/.var/app/org.mozilla.firefox/.mozilla/firefox/*.default* \
