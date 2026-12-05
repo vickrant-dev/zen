@@ -47,6 +47,17 @@ fi
 if pgrep -x waybar >/dev/null 2>&1; then pkill -SIGUSR2 -x waybar; log "waybar reloaded"; fi
 if command -v makoctl >/dev/null 2>&1; then makoctl reload >/dev/null 2>&1 || true; log "mako reloaded"; fi
 if pgrep -x kitty >/dev/null 2>&1; then pkill -USR1 -x kitty; log "kitty reloaded"; fi
+# Zed reloads the active theme when ~/.config/zed/themes changes. The theme is a
+# symlink into the repo, so re-rendering its target emits no event in that
+# directory. Re-create the link to produce one (MOVED_TO), so a running Zed
+# picks up the new palette instead of keeping the one it loaded at startup.
+zed_theme="$ROOT/generated/zed/themes/desktop.json"
+if [[ -f "$zed_theme" ]]; then
+  ln -sfn "$zed_theme" "$HOME/.config/zed/themes/desktop.json"
+  if pgrep -x zed >/dev/null 2>&1 || pgrep -x zed-editor >/dev/null 2>&1; then
+    log "zed theme refreshed"
+  fi
+fi
 
 "$ROOT/scripts/wallpaper.sh" apply || log "no wallpapers yet for $THEME"
 
